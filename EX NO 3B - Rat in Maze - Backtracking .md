@@ -1,41 +1,39 @@
-# EX 3A N Queens Problem - Backtracking Approach.
-## DATE: 10/12/2026
+# EX 3B Rat in Maze- Backtracking
+## DATE : 10/12/2026
 ## AIM:
-To Write a Java program for N queens using backtracking approach.
-You are given an integer N. For a given N x N chessboard, find a way to place 'N' queens such that no queen can attack any other queen on the chessboard.
-A queen can be attacked when it lies in the same row, column, or the same diagonal as any of the other queens. You have to print one such configuration.
-Chess Board
-<img width="241" height="209" alt="image" src="https://github.com/user-attachments/assets/96aacb61-4f34-423f-b324-5e34454e42b8" />
+To write a Java program for given constraints.
+Here is a ball in a maze with empty spaces (represented as 0) and walls (represented as 1). The ball can go through the empty spaces by rolling up, down, left or right, but it won't stop rolling until hitting a wall. When the ball stops, it could choose the next direction.
 
-Note :
+Given the m x n maze, the ball's start position and the destination, where start = [startrow, startcol] and destination = [destinationrow, destinationcol], return true if the ball can stop at the destination, otherwise return false.
 
-Get the input from the user for N . The value of N must be from 1 to 4
-
-If solution exists Print a binary matrix as output that has 1s for the cells where queens are placed
-
-If there is no solution to the problem  print  "Solution does not exist"
+You may assume that the borders of the maze are all walls (see examples).
+<img width="573" height="573" alt="image" src="https://github.com/user-attachments/assets/d6f1c054-cdc2-4bb9-3c55-512fb2cf0fb7" />
+Input: maze = [[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]], start = [0,4], destination = [4,4]
+Output: true
+Explanation: One possible way is : left -> down -> left -> down -> right -> down -> right.
 
 ## Algorithm
 1. Start
-2. Read the integer `N` — the size of the chessboard and the number of queens to be placed.
-3. Initialize an `N × N` chessboard with all cells set to `0`.
-4. Define a recursive function `solveNQUtil(board, col)` to place queens one column at a time:
-   - If `col >= N`, all queens are placed successfully → return `true`.
-   - For each row `i` in column `col`:
-     - Check if placing a queen at `(i, col)` is safe using the `isSafe()` function.
-     - If safe:
-       - Place a queen (`board[i][col] = 1`).
-       - Recursively call `solveNQUtil(board, col + 1)` to place the rest.
-       - If successful, return `true`.
-       - If not, backtrack (`board[i][col] = 0`).
-   - If no safe position is found in this column, return `false`.
-5. The `isSafe()` function checks if a queen can be placed at position `(row, col)` by verifying:
-   - No other queen exists in the same row on the left.
-   - No other queen exists in the upper-left diagonal.
-   - No other queen exists in the lower-left diagonal.
-6. If the recursive function returns `false`, print “Solution does not exist.”
-7. If successful, print the board configuration where `1` indicates a queen’s position.
-8. End
+2. Read the dimensions of the maze: `m` (rows) and `n` (columns).
+3. Read the maze as a 2D grid of size `m × n`, where:
+   - `0` represents an open path
+   - `1` represents a wall
+4. Read the starting position `start[]` and the destination position `destination[]`.
+5. Initialize a 2D boolean array `visit[m][n]` to track visited cells.
+6. Define a recursive function `dfs(m, n, maze, curr, destination, visit)` that:
+   - Returns `false` if the current cell is already visited.
+   - Returns `true` if the current cell equals the destination cell.
+   - Marks the current cell as visited.
+   - Defines four movement directions: up, down, left, right.
+   - For each direction:
+     - Move continuously (roll) in that direction until hitting a wall (`1`) or the boundary of the maze.
+     - Once stopped, recursively call `dfs()` from the stopping position.
+     - If any recursive call returns `true`, propagate success upward.
+7. In the `hasPath()` function:
+   - Initialize parameters and call the DFS function from the starting position.
+   - Return `true` if the destination can be reached, otherwise `false`.
+8. Print the result.
+9. End
 
 ## Program:
 ```java
@@ -43,75 +41,73 @@ If there is no solution to the problem  print  "Solution does not exist"
 Developed by: ROGITH K
 Register Number: 212223110042
 */
-import java.util.Scanner;
+import java.util.*;
 
-public class NQueens {
-    static int N;
+public class Main {
 
-    static void printSolution(int[][] board) {
-        for (int i = 0; i < N; i++) {
-            for (int j = 0; j < N; j++) {
-                System.out.print(board[i][j] + " ");
-            }
-            System.out.println();
-        }
-    }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
 
-    static boolean isSafe(int[][] board, int row, int col) {
-        for (int i = 0; i < col; i++)
-            if (board[row][i] == 1)
-                return false;
+        int m = sc.nextInt();
+        int n = sc.nextInt();
 
-        for (int i = row, j = col; i >= 0 && j >= 0; i--, j--)
-            if (board[i][j] == 1)
-                return false;
-
-        for (int i = row, j = col; i < N && j >= 0; i++, j--)
-            if (board[i][j] == 1)
-                return false;
-
-        return true;
-    }
-
-    static boolean solveNQUtil(int[][] board, int col) {
-        if (col >= N)
-            return true;
-
-        for (int i = 0; i < N; i++) {
-            if (isSafe(board, i, col)) {
-                board[i][col] = 1;
-
-                if (solveNQUtil(board, col + 1))
-                    return true;
-
-                board[i][col] = 0;
+        int[][] maze = new int[m][n];
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                maze[i][j] = sc.nextInt();
             }
         }
+
+        int[] start = new int[]{sc.nextInt(), sc.nextInt()};
+        int[] destination = new int[]{sc.nextInt(), sc.nextInt()};
+
+        Solution sol = new Solution();
+        boolean result = sol.hasPath(maze, start, destination);
+
+        System.out.println(result);
+    }
+}
+
+class Solution {
+
+    public boolean dfs(int m, int n, int[][] maze, int[] curr, int[] destination, boolean[][] visit) {
+        if (visit[curr[0]][curr[1]]) return false;
+        if (curr[0] == destination[0] && curr[1] == destination[1]) return true;
+        visit[curr[0]][curr[1]] = true;
+
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        for (int[] dir : dirs) {
+            int x = curr[0];
+            int y = curr[1];
+
+            // roll until hitting a wall
+            while (x + dir[0] >= 0 && x + dir[0] < m &&
+                   y + dir[1] >= 0 && y + dir[1] < n &&
+                   maze[x + dir[0]][y + dir[1]] == 0) {
+                x += dir[0];
+                y += dir[1];
+            }
+
+            if (dfs(m, n, maze, new int[]{x, y}, destination, visit)) {
+                return true;
+            }
+        }
+
         return false;
     }
 
-    static boolean solveNQ() {
-        int[][] board = new int[N][N];
-
-        if (!solveNQUtil(board, 0)) {
-            System.out.println("Solution does not exist");
-            return false;
-        }
-
-        printSolution(board);
-        return true;
-    }
-
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        N = scanner.nextInt();
-        solveNQ();
+    public boolean hasPath(int[][] maze, int[] start, int[] destination) {
+        int m = maze.length;
+        int n = maze[0].length;
+        boolean[][] visit = new boolean[m][n];
+        return dfs(m, n, maze, start, destination, visit);
     }
 }
 ```
 
 ## Output:
-<img width="811" height="404" alt="image" src="https://github.com/user-attachments/assets/64584491-f648-4f9a-8803-0c1f5026f1ef" />
+<img width="896" height="600" alt="image" src="https://github.com/user-attachments/assets/c5055299-923b-476d-a5df-4251b351c08f" />
 
 ## Result:
-The program successfully implemented and the ouput is verified.
+The program successfully implemented and the expected output is verified.
